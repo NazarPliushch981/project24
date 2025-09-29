@@ -1,0 +1,65 @@
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+#include <string>
+using namespace std;
+
+// Функція для генерації 4-значного секретного числа без повторів
+string generateSecret() {
+    string digits = "0123456789";
+    string secret = "";
+    srand(time(nullptr));
+    while (secret.size() < 4) {
+        char c = digits[rand() % 10];
+        if (secret.find(c) == string::npos) // уникаємо повторів
+            secret += c;
+    }
+    return secret;
+}
+
+// Рекурсивна функція гри
+// secret - загадане число
+// attempts - кількість спроб
+int playGame(const string &secret, int attempts) {
+    string guess;
+    cout << "Введіть 4-значне число: ";
+    cin >> guess;
+
+    // Перевірка на коректність
+    if (guess.size() != 4 || !isdigit(guess[0]) || !isdigit(guess[1]) 
+        || !isdigit(guess[2]) || !isdigit(guess[3])) {
+        cout << "Невірний ввід. Спробуйте ще раз." << endl;
+        return playGame(secret, attempts);
+    }
+
+    // Підрахунок корів і биків
+    int cows = 0; // цифра і місце вірні
+    int bulls = 0; // цифра вгадана, але місце не те
+    for (int i = 0; i < 4; i++) {
+        if (guess[i] == secret[i])
+            cows++;
+        else if (secret.find(guess[i]) != string::npos)
+            bulls++;
+    }
+
+    attempts++; // збільшуємо лічильник спроб
+
+    // Перевірка на виграш
+    if (cows == 4) {
+        cout << "Вітаємо! Ви відгадали число " << secret
+             << " за " << attempts << " спроб(и)." << endl;
+        return attempts;
+    } else {
+        cout << "Корови (цифра і місце): " << cows
+             << ", Бики (тільки цифра): " << bulls << endl;
+        // Рекурсивний виклик, поки не відгадаємо
+        return playGame(secret, attempts);
+    }
+}
+
+int main() {
+    cout << "=== Гра 'Бики та корови' ===" << endl;
+    string secret = generateSecret(); // генеруємо секретне число
+    playGame(secret, 0);              // запускаємо гру
+    return 0;
+}
